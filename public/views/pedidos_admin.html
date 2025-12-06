@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solar-Go | Admin Pedidos</title>
+  <style>
+    :root {
+      --brand: #f59e0b;
+      --brand-dark: #d97706;
+      --bg: #fef3c7;
+      --card-bg: #fff;
+      --text: #1f2937;
+      --text-light: #6b7280;
+      --border: #fbbf24;
+      --shadow: rgba(245, 158, 11, 0.15);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 2rem;
+    }
+    header {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: white;
+      padding: 1.5rem 2rem;
+      box-shadow: 0 4px 12px var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      font-size: 1.8rem;
+    }
+    header nav {
+      display: flex;
+      gap: 1rem;
+    }
+    header nav a {
+      color: white;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.2);
+      transition: background 0.2s;
+    }
+    header nav a:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+    .container {
+      max-width: 1400px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    .filters {
+      background: var(--card-bg);
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 8px var(--shadow);
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .filters label {
+      font-weight: 600;
+    }
+    .filters select {
+      padding: 0.5rem;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+    .pedidos-lista {
+      background: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: 0 4px 12px var(--shadow);
+      overflow: hidden;
+    }
+    .pedido-item {
+      border-bottom: 2px solid var(--border);
+      transition: background 0.2s;
+    }
+    .pedido-item:last-child {
+      border-bottom: none;
+    }
+    .pedido-item:hover {
+      background: var(--bg);
+    }
+    .pedido-header {
+      display: grid;
+      grid-template-columns: 80px 1fr 200px 150px 150px 120px 100px;
+      gap: 1rem;
+      padding: 1rem 1.5rem;
+      align-items: center;
+      cursor: pointer;
+    }
+    @media (max-width: 1200px) {
+      .pedido-header {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+      }
+    }
+    .pedido-id {
+      font-weight: bold;
+      color: var(--brand-dark);
+    }
+    .pedido-cliente {
+      font-size: 0.95rem;
+    }
+    .pedido-fecha {
+      color: var(--text-light);
+      font-size: 0.9rem;
+    }
+    .pedido-total {
+      font-weight: bold;
+      font-size: 1.1rem;
+      color: var(--brand-dark);
+    }
+    .estado-badge {
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: center;
+    }
+    .estado-pendiente { background: #fef3c7; color: #92400e; }
+    .estado-procesando { background: #dbeafe; color: #1e40af; }
+    .estado-enviado { background: #d1fae5; color: #065f46; }
+    .estado-entregado { background: #d1fae5; color: #065f46; }
+    .estado-cancelado { background: #fee2e2; color: #991b1b; }
+    .btn-expandir {
+      background: var(--brand);
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background 0.2s;
+    }
+    .btn-eliminar {
+      background: linear-gradient(90deg,#ef4444,#f97316);
+      color: white;
+      border: none;
+      padding: 0.45rem 0.8rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn-expandir:hover {
+      background: var(--brand-dark);
+    }
+    .pedido-detalles {
+      display: none;
+      padding: 1.5rem;
+      background: var(--bg);
+      border-top: 2px solid var(--border);
+    }
+    .pedido-detalles.show {
+      display: block;
+    }
+    .detalles-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 768px) {
+      .detalles-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .detalle-section h3 {
+      color: var(--brand-dark);
+      margin-bottom: 0.75rem;
+      font-size: 1rem;
+    }
+    .detalle-section p {
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+    }
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    .items-table th, .items-table td {
+      padding: 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .items-table th {
+      background: var(--card-bg);
+      font-weight: 600;
+      color: var(--brand-dark);
+    }
+    .cambiar-estado {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      margin-top: 1rem;
+    }
+    .cambiar-estado select {
+      padding: 0.6rem;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      flex: 1;
+      max-width: 200px;
+    }
+    .btn {
+      padding: 0.6rem 1.2rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+      color: white;
+    }
+    .btn-primary:hover {
+      transform: scale(1.02);
+      box-shadow: 0 4px 12px var(--shadow);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-light);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📦 Solar-Go | Gestión de Pedidos</h1>
+    <nav>
+      <a href="/admin">Menú Admin</a>
+      <a href="/admin/catalogo">Categorías</a>
+      <a href="/admin/productos">Productos</a>
+      <a href="/admin/pedidos">Pedidos</a>
+    </nav>
+  </header>
+
+  <div class="container">
+      <div class="filters">
+      <label for="filterEstado">Estado:</label>
+      <select id="filterEstado">
+        <option value="">Todos</option>
+        <option value="pending">Pendiente</option>
+        <option value="paid">Pagado</option>
+        <option value="shipped">Enviado</option>
+        <option value="cancelled">Cancelado</option>
+      </select>
+    </div>    <div class="pedidos-lista" id="pedidosLista"></div>
+  </div>
+
+  <script>
+    let pedidos = [];
+    let pedidosDetalles = {};
+
+    async function init() {
+      await cargarPedidos();
+      document.getElementById('filterEstado').addEventListener('change', filtrarPedidos);
+    }
+
+    async function cargarPedidos() {
+      try {
+        const res = await fetch('/api/pedidos');
+        pedidos = await res.json();
+        filtrarPedidos();
+      } catch (e) {
+        console.error('Error al cargar pedidos:', e);
+        document.getElementById('pedidosLista').innerHTML = '<div class="empty-state">Error al cargar pedidos</div>';
+      }
+    }
+
+    function filtrarPedidos() {
+      const estadoFilter = document.getElementById('filterEstado').value;
+      let filtrados = pedidos;
+      if (estadoFilter) filtrados = filtrados.filter(p => p.estado === estadoFilter);
+      renderPedidos(filtrados);
+    }
+
+    function renderPedidos(pedidosArray) {
+      const lista = document.getElementById('pedidosLista');
+      
+      if (pedidosArray.length === 0) {
+        lista.innerHTML = '<div class="empty-state">No hay pedidos</div>';
+        return;
+      }
+      
+      lista.innerHTML = pedidosArray.map(p => {
+        const fecha = new Date(p.fecha_pedido).toLocaleString('es-MX');
+        const estadoClass = `estado-${p.estado}`;
+        
+        return `
+          <div class="pedido-item">
+            <div class="pedido-header" onclick="toggleDetalles(${p.id})">
+              <div class="pedido-id">#${p.id}</div>
+              <div class="pedido-cliente">
+                <strong>${p.cliente_nombre}</strong><br>
+                <span style="font-size:0.85rem; color:var(--text-light)">${p.cliente_email}</span>
+              </div>
+              <div class="pedido-fecha">${fecha}</div>
+              <div class="pedido-total">$${parseFloat(p.total).toFixed(2)}</div>
+              <div class="estado-badge ${estadoClass}">${p.estado}</div>
+              <div>${p.ciudad || '-'}</div>
+              <button class="btn-expandir" onclick="event.stopPropagation(); toggleDetalles(${p.id})">Ver</button>
+              <button class="btn-eliminar" onclick="event.stopPropagation(); eliminarPedido(${p.id})">Eliminar</button>
+            </div>
+            <div class="pedido-detalles" id="detalles-${p.id}"></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function toggleDetalles(pedidoId) {
+      const detallesDiv = document.getElementById(`detalles-${pedidoId}`);
+      
+      if (detallesDiv.classList.contains('show')) {
+        detallesDiv.classList.remove('show');
+        return;
+      }
+      
+      // Si no tenemos los detalles, cargarlos
+      if (!pedidosDetalles[pedidoId]) {
+        try {
+          const res = await fetch(`/api/pedidos/${pedidoId}`);
+          pedidosDetalles[pedidoId] = await res.json();
+        } catch (e) {
+          console.error('Error al cargar detalles:', e);
+          if(window.showToast) showToast('Error al cargar detalles del pedido','error'); else alert('Error al cargar detalles del pedido');
+          return;
+        }
+      }
+      
+      const detalle = pedidosDetalles[pedidoId];
+      
+      const itemsHTML = detalle.items.map(item => `
+        <tr>
+          <td>${item.nombre}</td>
+          <td>${item.cant}</td>
+          <td>$${parseFloat(item.precio).toFixed(2)}</td>
+          <td>$${parseFloat(item.subtotal).toFixed(2)}</td>
+        </tr>
+      `).join('');
+      
+      detallesDiv.innerHTML = `
+        <div class="detalles-grid">
+          <div class="detalle-section">
+            <h3>Cliente</h3>
+            <p><strong>Nombre:</strong> ${detalle.cliente_nombre}</p>
+            <p><strong>Email:</strong> ${detalle.cliente_email}</p>
+          </div>
+          <div class="detalle-section">
+            <h3>Dirección de Envío</h3>
+            <p>${detalle.linea1}</p>
+            <p>${detalle.ciudad}, ${detalle.direccion_estado || ''}</p>
+            <p>CP: ${detalle.cp}</p>
+            <p>${detalle.pais || 'México'}</p>
+          </div>
+        </div>
+        <div class="detalle-section">
+          <h3>Productos del Pedido</h3>
+          <table class="items-table">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Precio Unit.</th>
+                <th>Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${itemsHTML}
+            </tbody>
+          </table>
+        </div>
+        <div class="cambiar-estado">
+          <label for="estadoSelect-${pedidoId}"><strong>Cambiar Estado:</strong></label>
+          <select id="estadoSelect-${pedidoId}">
+            <option value="pending" ${detalle.estado === 'pending' ? 'selected' : ''}>Pendiente</option>
+            <option value="paid" ${detalle.estado === 'paid' ? 'selected' : ''}>Pagado</option>
+            <option value="shipped" ${detalle.estado === 'shipped' ? 'selected' : ''}>Enviado</option>
+            <option value="cancelled" ${detalle.estado === 'cancelled' ? 'selected' : ''}>Cancelado</option>
+          </select>
+          <button class="btn btn-primary" onclick="cambiarEstado(${pedidoId})">Actualizar</button>
+          <button class="btn-eliminar" style="margin-left:12px" onclick="eliminarPedido(${pedidoId})">Eliminar Pedido</button>
+        </div>
+      `;
+      
+      detallesDiv.classList.add('show');
+    }
+
+    async function cambiarEstado(pedidoId) {
+      const select = document.getElementById(`estadoSelect-${pedidoId}`);
+      const nuevoEstado = select.value;
+      
+      try {
+        const res = await fetch(`/api/pedidos/${pedidoId}/estado`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ estado: nuevoEstado })
+        });
+        
+        const data = await res.json();
+        
+        if (data.ok) {
+          if(window.showToast) showToast('Estado actualizado exitosamente','success'); else alert('Estado actualizado exitosamente');
+          // Actualizar el estado en la lista local
+          const pedido = pedidos.find(p => p.id === pedidoId);
+          if (pedido) pedido.estado = nuevoEstado;
+          if (pedidosDetalles[pedidoId]) pedidosDetalles[pedidoId].estado = nuevoEstado;
+          filtrarPedidos();
+        } else {
+          if(window.showToast) showToast('Error: ' + data.message,'error'); else alert('Error: ' + data.message);
+        }
+      } catch (e) {
+        console.error('Error al cambiar estado:', e);
+        if(window.showToast) showToast('Error al cambiar estado','error'); else alert('Error al cambiar estado');
+      }
+    }
+
+    async function eliminarPedido(pedidoId) {
+      try {
+        // Confirmación no bloqueante si está disponible
+        if (window.showConfirm) {
+          const ok = await showConfirm('¿Eliminar este pedido? Esta acción restaurará el stock.','Eliminar pedido');
+          if (!ok) return;
+        } else {
+          if (!confirm('¿Eliminar este pedido? Esta acción restaurará el stock.')) return;
+        }
+
+        const res = await fetch(`/api/pedidos/${pedidoId}`, { method: 'DELETE' });
+        const data = await (res.headers.get('content-type')||'').includes('application/json') ? await res.json().catch(()=>null) : null;
+        if (res.ok) {
+          if (window.showToast) showToast('Pedido eliminado y stock restaurado','success'); else alert('Pedido eliminado');
+          await cargarPedidos();
+        } else {
+          if (window.showToast) showToast(data && data.message ? data.message : 'Error al eliminar pedido','error'); else alert(data && data.message ? data.message : 'Error al eliminar pedido');
+        }
+      } catch (e) {
+        console.error('Error al eliminar pedido:', e);
+        if (window.showToast) showToast('Error al eliminar pedido','error'); else alert('Error al eliminar pedido');
+      }
+    }
+
+    init();
+  </script>
+  <script src="/js/toast.js"></script>
+  <script src="/js/confirm.js"></script>
+</body>
+</html>

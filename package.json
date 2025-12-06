@@ -1,0 +1,22 @@
+{
+  "name": "app7",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express-session": "^1.17.3",
+    "express": "^5.1.0",
+    "express-myconnection": "^1.0.4",
+    "mysql": "^2.18.1",
+    "multer": "^1.4.5-lts.1"
+  }
+
+}

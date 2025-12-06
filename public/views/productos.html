@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>Productos - Solar Go</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:linear-gradient(135deg,#fff7d1 0%,#ffe8a3 50%,#ffd366 100%);min-height:100vh;color:#3b2f07}
+.top-bar{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:12px 24px;background:linear-gradient(135deg,#f59e0b 0%,#fbbf24 70%,#fcd34d 100%);color:#fff;z-index:100;box-shadow:0 2px 10px rgba(245,158,11,.35)}
+.menu-link{margin-right:16px;background:rgba(255,255,255,.15);color:#fff;padding:8px 14px;border-radius:6px;text-decoration:none;font-size:14px;font-weight:500;backdrop-filter:blur(4px);transition:.25s}
+.menu-link:hover{background:rgba(255,255,255,.28)}
+.top-bar h1{font-size:22px;font-weight:600}
+.nav-menu{position:sticky;top:56px;display:flex;background:#fff;z-index:90;box-shadow:0 2px 4px rgba(0,0,0,.12)}
+.nav-menu a, .nav-menu button{flex:1;padding:14px 20px;border:none;background:#fff;font-size:15px;font-weight:500;cursor:pointer;text-align:center;text-decoration:none;color:#555;transition:.25s}
+.nav-menu a:hover,.nav-menu button:hover{background:#f4f6f9;color:#667eea}
+.nav-menu .active{color:#667eea;border-bottom:3px solid #667eea;background:#f9fafb}
+.main{max-width:1400px;margin:0 auto;padding:28px 24px 80px}
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.section-header h2{color:#fff;font-size:28px;font-weight:600}
+.btn{border:none;border-radius:8px;padding:12px 22px;font-size:14px;font-weight:500;cursor:pointer;transition:.25s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:linear-gradient(135deg,#f59e0b 0%,#fbbf24 100%);color:#3b2f07;box-shadow:0 4px 12px rgba(245,158,11,.45)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(245,158,11,.55)}
+.btn-success{background:linear-gradient(135deg,#56ab2f 0%,#a8e063 100%);color:#fff}
+.btn-success:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(86,171,47,.4)}
+.btn-danger{background:linear-gradient(135deg,#eb3349 0%,#f45c43 100%);color:#fff}
+.btn-danger:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(235,51,73,.4)}
+.btn-secondary{background:#6c757d;color:#fff}
+.btn-secondary:hover{background:#565e64}
+.grid{display:grid;grid-template-columns:400px 1fr;gap:28px}
+@media(max-width:1100px){.grid{grid-template-columns:1fr}}
+.panel{background:#fff;border-radius:14px;padding:26px;box-shadow:0 4px 14px rgba(0,0,0,.12);position:relative}
+.panel h3{font-size:20px;font-weight:600;margin-bottom:18px;padding-bottom:12px;border-bottom:2px solid #f59e0b;color:#5b4208}
+.form-group{margin-bottom:18px}
+.form-group label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#444}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:11px 15px;border:2px solid #e0e0e0;border-radius:8px;font-size:14px;transition:border-color .25s;background:#fff}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{outline:none;border-color:#f59e0b}
+.form-group textarea{resize:vertical;min-height:90px}
+.list{min-height:140px}
+.card{background:#fff;border:2px solid #e0e0e0;border-radius:10px;padding:16px;margin-bottom:16px;transition:.25s}
+.card:hover{border-color:#f59e0b;box-shadow:0 4px 12px rgba(245,158,11,.3);transform:translateY(-2px)}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.card-header h4{font-size:17px;font-weight:600;color:#333;margin:0}
+.price-tag{color:#d97706;font-weight:600}
+.card-body p{margin:4px 0;font-size:13px;color:#555}
+.card-actions{display:flex;gap:8px;margin-top:12px}
+.btn-sm{padding:7px 14px;font-size:12px}
+.empty{padding:40px 24px;text-align:center;color:#888;font-size:14px}
+.file-input-wrapper{position:relative;display:inline-block}
+.file-input-wrapper input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.file-box{padding:14px 20px;border:2px dashed #f59e0b;border-radius:10px;color:#b45309;font-weight:600;display:inline-block;cursor:pointer;transition:.25s;background:#fff9ec}
+.file-box:hover{background:#f59e0b;color:#fff}
+.image-preview{margin-top:12px;max-width:220px;border-radius:10px;overflow:hidden}
+.image-preview img{width:100%;display:block}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:200}
+.modal.active{display:flex}
+.modal-content{background:#fff;width:95%;max-width:560px;max-height:90vh;overflow-y:auto;border-radius:16px;padding:34px;box-shadow:0 8px 40px rgba(0,0,0,.35);animation:pop .35s ease}
+@keyframes pop{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #eee}
+.close-btn{background:none;border:none;font-size:30px;color:#999;cursor:pointer;line-height:1}
+.close-btn:hover{color:#333}
+.modal-footer{display:flex;gap:12px;margin-top:24px;padding-top:16px;border-top:2px solid #eee}
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <h1>📦 Productos - Solar Go</h1>
+  <div><a href="/admin" class="menu-link">🏠 Menú Principal</a> Admin</div>
+</div>
+<nav class="nav-menu">
+  <a href="/admin/catalogo">📁 Categorías</a>
+  <button class="active" type="button">📦 Productos</button>
+</nav>
+<main class="main">
+  <div class="section-header">
+    <h2>Gestión de Productos</h2>
+    <button class="btn btn-primary" onclick="openModalProducto()">➕ Nuevo Producto</button>
+  </div>
+  <div class="grid">
+    <div class="panel">
+      <h3>📥 Filtro / Búsqueda</h3>
+      <div class="form-group">
+        <label for="filtroNombre">Nombre contiene</label>
+        <input id="filtroNombre" placeholder="Ej: panel" />
+      </div>
+      <div class="form-group">
+        <label for="filtroCategoria">Categoría</label>
+        <select id="filtroCategoria"><option value="">Todas</option></select>
+      </div>
+      <button class="btn btn-secondary" style="width:100%" onclick="aplicarFiltro()">🔍 Buscar</button>
+      <button class="btn btn-danger" style="width:100%;margin-top:8px" onclick="resetFiltro()">♻️ Limpiar</button>
+    </div>
+    <div class="panel">
+      <h3>📋 Lista de Productos</h3>
+      <div id="listaProductos" class="list"></div>
+    </div>
+  </div>
+</main>
+
+<div id="modalProducto" class="modal" onclick="if(event.target===this) closeModalProducto()">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="modal-title">➕ Nuevo Producto</h3>
+      <button class="close-btn" onclick="closeModalProducto()">&times;</button>
+    </div>
+    <form id="formProducto" enctype="multipart/form-data">
+      <input type="hidden" id="productoId" />
+      <div class="form-group"><label for="productoNombre">Nombre *</label><input id="productoNombre" required /></div>
+      <div class="form-group"><label for="productoDescripcion">Descripción</label><textarea id="productoDescripcion"></textarea></div>
+      <div class="form-group"><label for="productoPrecio">Precio *</label><input id="productoPrecio" type="number" step="0.01" required /></div>
+      <div class="form-group"><label for="productoStock">Stock *</label><input id="productoStock" type="number" required /></div>
+      <div class="form-group"><label for="productoCategoria">Categoría *</label><select id="productoCategoria" required><option value="">Selecciona</option></select></div>
+      <div class="form-group">
+        <label>Imagen</label>
+        <div class="file-input-wrapper">
+          <input type="file" id="productoImagen" accept="image/*" />
+          <span class="file-box">📤 Seleccionar imagen</span>
+        </div>
+        <div id="imagenPreview" class="image-preview" style="display:none"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="submit" class="btn btn-success">💾 Guardar</button>
+        <button type="button" class="btn btn-secondary" onclick="closeModalProducto()">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+const API_URL = 'http://localhost:8080/api';
+let productosCache = [];
+let categoriasCache = [];
+
+async function cargarCategoriasSelects(){
+  try{const res = await fetch(API_URL + '/categorias');categoriasCache = await res.json();
+    const filtroSel = document.getElementById('filtroCategoria');
+    const formSel = document.getElementById('productoCategoria');
+    filtroSel.innerHTML = '<option value="">Todas</option>' + categoriasCache.map(c=>`<option value="${c.id}">${c.nombre}</option>`).join('');
+    formSel.innerHTML = '<option value="">Selecciona</option>' + categoriasCache.map(c=>`<option value="${c.id}">${c.nombre}</option>`).join('');
+  }catch(e){console.error(e);}
+}
+
+async function cargarProductos(){
+  try{const res = await fetch(API_URL + '/productos');productosCache = await res.json();
+    renderProductos(productosCache);
+  }catch(e){console.error(e); if(window.showToast) showToast('Error al cargar productos','error'); else alert('Error al cargar productos');}
+}
+
+function renderProductos(list){
+  const cont = document.getElementById('listaProductos');
+  if(!list.length){cont.innerHTML = '<div class="empty">No hay productos registrados</div>';return;}
+  cont.innerHTML = list.map(p=>{
+    return `<div class='card'>
+      <div class='card-header'>
+        <h4>${p.nombre}</h4>
+        <span class='price-tag'>$${parseFloat(p.precio||0).toFixed(2)}</span>
+      </div>
+      <div class='card-body'>
+        ${p.descripcion?`<p>${p.descripcion}</p>`:''}
+        <p><strong>Stock:</strong> ${p.stock}</p>
+        <p><strong>Categoría:</strong> ${p.categoria_nombre||'—'}</p>
+        ${p.imagen?`<div class='image-preview'><img src='${p.imagen}' alt='${p.nombre}' /></div>`:''}
+      </div>
+      <div class='card-actions'>
+        <button class='btn btn-primary btn-sm' onclick='editarProducto(${p.id})'>✏️ Editar</button>
+        <button class='btn btn-danger btn-sm' onclick='eliminarProducto(${p.id},"${p.nombre}")'>🗑️ Eliminar</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function aplicarFiltro(){
+  const nombre = document.getElementById('filtroNombre').value.trim().toLowerCase();
+  const catId = document.getElementById('filtroCategoria').value;
+  let filtrados = productosCache;
+  if(nombre) filtrados = filtrados.filter(p=>p.nombre.toLowerCase().includes(nombre));
+  if(catId) filtrados = filtrados.filter(p=>String(p.categoria_id)===catId);
+  renderProductos(filtrados);
+}
+function resetFiltro(){
+  document.getElementById('filtroNombre').value='';
+  document.getElementById('filtroCategoria').value='';
+  renderProductos(productosCache);
+}
+
+function openModalProducto(){
+  document.getElementById('modal-title').textContent='➕ Nuevo Producto';
+  resetFormProducto();
+  document.getElementById('modalProducto').classList.add('active');
+}
+function closeModalProducto(){
+  document.getElementById('modalProducto').classList.remove('active');
+}
+
+function resetFormProducto(){
+  document.getElementById('formProducto').reset();
+  document.getElementById('productoId').value='';
+  document.getElementById('imagenPreview').style.display='none';
+  document.getElementById('imagenPreview').innerHTML='';
+}
+
+document.getElementById('productoImagen').addEventListener('change',e=>{
+  const f = e.target.files[0];
+  if(f){const r=new FileReader();r.onload=ev=>{const prev=document.getElementById('imagenPreview');prev.innerHTML=`<img src='${ev.target.result}' />`;prev.style.display='block';};r.readAsDataURL(f);}
+});
+
+document.getElementById('formProducto').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const id = document.getElementById('productoId').value;
+  const fd = new FormData();
+  fd.append('nombre', document.getElementById('productoNombre').value);
+  fd.append('descripcion', document.getElementById('productoDescripcion').value);
+  fd.append('precio', document.getElementById('productoPrecio').value);
+  fd.append('stock', document.getElementById('productoStock').value);
+  fd.append('categoria_id', document.getElementById('productoCategoria').value);
+  const img = document.getElementById('productoImagen').files[0];
+  if(img) fd.append('imagen', img);
+  const url = id? `${API_URL}/productos/${id}` : `${API_URL}/productos`;
+  const method = id? 'PUT':'POST';
+  try{
+    const res = await fetch(url,{method,body:fd});
+    if(res.ok){ if(window.showToast) showToast(id?'Producto actualizado':'Producto creado','success'); else alert(id?'Producto actualizado':'Producto creado'); closeModalProducto();cargarProductos(); }
+    else { if(window.showToast) showToast('Error al guardar producto','error'); else alert('Error al guardar producto'); }
+  }catch(err){console.error(err); if(window.showToast) showToast('Error al guardar producto','error'); else alert('Error al guardar producto');}
+});
+
+async function editarProducto(id){
+  try{const res = await fetch(`${API_URL}/productos/${id}`);if(!res.ok){ if(window.showToast) showToast('Error al cargar producto','error'); else alert('Error al cargar producto'); return; }
+    const p = await res.json();
+    document.getElementById('productoId').value=p.id;
+    document.getElementById('productoNombre').value=p.nombre;
+    document.getElementById('productoDescripcion').value=p.descripcion||'';
+    document.getElementById('productoPrecio').value=p.precio;
+    document.getElementById('productoStock').value=p.stock;
+    document.getElementById('productoCategoria').value=p.categoria_id||'';
+    document.getElementById('modal-title').textContent='✏️ Editar Producto';
+    document.getElementById('modalProducto').classList.add('active');
+  }catch(e){console.error(e);alert('Error al cargar producto');}
+}
+
+async function eliminarProducto(id,nombre){
+  try{const res = await fetch(`${API_URL}/productos/${id}`,{method:'DELETE'});
+    const body = await (res.headers.get('content-type')||'').includes('application/json') ? await res.json().catch(()=>null) : null;
+    if(res.ok){ if(window.showToast) showToast('Producto eliminado','success'); else alert('Producto eliminado'); cargarProductos(); }
+    else { if(window.showToast) showToast(body && body.message ? body.message : 'Error al eliminar producto','error'); else alert(body && body.message ? body.message : 'Error al eliminar producto'); }
+  }catch(e){console.error(e); if(window.showToast) showToast('Error al eliminar producto','error'); else alert('Error al eliminar producto');}
+}
+
+window.addEventListener('DOMContentLoaded',()=>{cargarCategoriasSelects();cargarProductos();window.scrollTo({top:0,behavior:'auto'});});
+</script>
+<script src="/js/toast.js"></script>
+<script src="/js/confirm.js"></script>
+</body>
+</html>

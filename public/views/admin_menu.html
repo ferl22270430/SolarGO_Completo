@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solar-Go | Panel Admin</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    body {background:linear-gradient(135deg,#fff9e6 0%,#fef3c7 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px;font-family:system-ui,sans-serif;}
+    .shell {width:100%;max-width:920px;margin:0 auto;}
+    .card {background:#fff;border:2px solid var(--ring);border-radius:20px;box-shadow:0 15px 40px rgba(245,158,11,0.15);padding:42px;position:relative;overflow:hidden;}
+    .card:before {content:"";position:absolute;inset:0;background:radial-gradient(circle at 90% 0%,rgba(245,158,11,.25),transparent 70%);pointer-events:none;}
+    h1 {margin:0 0 18px;font-size:36px;letter-spacing:.5px;color:var(--text);}
+    .subtitle {color:var(--muted);margin-bottom:32px;font-size:15px;}
+    .grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:26px;}
+    .tile {display:flex;flex-direction:column;gap:12px;background:linear-gradient(135deg,#fff8ed,#ffeab6);padding:26px;border-radius:18px;border:2px solid var(--brand);box-shadow:0 8px 24px rgba(245,158,11,0.25);text-decoration:none;color:var(--text);position:relative;transition:.3s cubic-bezier(.4,0,.2,1);}
+    .tile:hover {transform:translateY(-6px);box-shadow:0 14px 40px rgba(245,158,11,0.35);}
+    .tile h2 {margin:0;font-size:20px;display:flex;align-items:center;gap:8px;}
+    .tile p {margin:0;font-size:13px;line-height:1.4;color:var(--muted);}
+    .logout-btn {background:#ef4444;color:#fff;font-weight:600;border:0;padding:14px 22px;border-radius:14px;cursor:pointer;font-size:14px;box-shadow:0 6px 18px rgba(239,68,68,0.35);transition:.25s;}
+    .logout-btn:hover {filter:brightness(.92);transform:translateY(-3px);}
+    header {display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;}
+    .userBox {background:#fff7e0;border:1px solid var(--ring);padding:10px 16px;border-radius:12px;font-size:13px;color:var(--text);display:flex;align-items:center;gap:8px;}
+    .foot {margin-top:40px;text-align:center;font-size:12px;color:var(--muted);}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="card">
+      <header>
+        <div>
+          <h1>Panel Admin ☀️</h1>
+          <div class="subtitle">Selecciona una sección para gestionar el sistema.</div>
+        </div>
+        <div class="userBox">👤 <span id="adminName">Cargando...</span></div>
+      </header>
+      <div class="grid">
+        <a class="tile" href="/admin/catalogo" id="goCatalogo">
+          <h2>📂 Categorías</h2>
+          <p>Crear, editar y eliminar categorías del catálogo.</p>
+        </a>
+        <a class="tile" href="/admin/productos" id="goProductos">
+          <h2>📦 Productos</h2>
+          <p>Alta, edición, filtros y gestión de imágenes por producto.</p>
+        </a>
+        <a class="tile" href="/admin/pedidos" id="goPedidos">
+          <h2>🛒 Pedidos/Ventas</h2>
+          <p>Gestión completa de pedidos, estados y detalles de envío.</p>
+        </a>
+        <button class="tile" id="futureMetrics" style="cursor:default;">
+          <h2>📊 Métricas</h2>
+          <p>Sección futura para estadísticas de ventas y stock.</p>
+        </button>
+      </div>
+      <div style="margin-top:38px;display:flex;justify-content:flex-end;">
+        <button class="logout-btn" id="logoutBtn">Cerrar sesión</button>
+      </div>
+      <div class="foot">© Solar-Go · Administración</div>
+    </div>
+  </div>
+  <script>
+    async function loadUser(){
+      try{const res=await fetch('/me');const data=await res.json();if(data.ok&&data.user){document.getElementById('adminName').textContent=data.user.nombre;}}catch(e){document.getElementById('adminName').textContent='(error usuario)';}
+    }
+    document.getElementById('logoutBtn').addEventListener('click', async ()=>{
+      try{const r=await fetch('/logout',{method:'POST'});const d=await r.json();if(d.ok){window.location.href='/';}}catch(e){ if(window.showToast) showToast('Error al cerrar sesión','error'); else alert('Error al cerrar sesión'); }
+    });
+    // Productos tile ahora va a página independiente /admin/productos
+    loadUser();
+  </script>
+  <script src="/js/toast.js"></script>
+</body>
+</html>

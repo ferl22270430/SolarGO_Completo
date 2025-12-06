@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solar-Go | Carrito</title>
+  <style>
+    :root {
+      --brand: #f59e0b;
+      --brand-dark: #d97706;
+      --bg: #fef3c7;
+      --card-bg: #fff;
+      --text: #1f2937;
+      --text-light: #6b7280;
+      --border: #fbbf24;
+      --shadow: rgba(245, 158, 11, 0.15);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 2rem;
+    }
+    header {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: white;
+      padding: 1.5rem 2rem;
+      box-shadow: 0 4px 12px var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      font-size: 1.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    header nav {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+    header nav a {
+      color: white;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.2);
+      transition: background 0.2s;
+    }
+    header nav a:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+    .container {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    .carrito-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: 0 4px 12px var(--shadow);
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+    }
+    .carrito-card h2 {
+      color: var(--brand-dark);
+      margin-bottom: 1.5rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .item:last-child {
+      border-bottom: none;
+    }
+    .item-info {
+      flex: 1;
+    }
+    .item-info h3 {
+      color: var(--brand-dark);
+      margin-bottom: 0.3rem;
+    }
+    .item-info .precio-unit {
+      font-size: 0.9rem;
+      color: var(--text-light);
+    }
+    .item-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .item-controls button {
+      background: var(--brand);
+      color: white;
+      border: none;
+      border-radius: 4px;
+      width: 32px;
+      height: 32px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background 0.2s;
+    }
+    .item-controls button:hover {
+      background: var(--brand-dark);
+    }
+    .item-controls span {
+      min-width: 40px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .item-subtotal {
+      font-weight: bold;
+      color: var(--brand-dark);
+      min-width: 80px;
+      text-align: right;
+    }
+    .btn-remove {
+      background: #dc2626 !important;
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      width: auto !important;
+      height: auto !important;
+    }
+    .btn-remove:hover {
+      background: #b91c1c !important;
+    }
+    .resumen {
+      background: var(--bg);
+      padding: 1.5rem;
+      border-radius: 8px;
+      margin-top: 1.5rem;
+    }
+    .resumen-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+      font-size: 1rem;
+    }
+    .resumen-line.total {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--brand-dark);
+      border-top: 2px solid var(--border);
+      padding-top: 0.75rem;
+      margin-top: 0.75rem;
+    }
+    .btn {
+      padding: 0.8rem 1.5rem;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 600;
+      width: 100%;
+      margin-top: 1rem;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+      color: white;
+    }
+    .btn-primary:hover {
+      transform: scale(1.02);
+      box-shadow: 0 4px 12px var(--shadow);
+    }
+    .btn-secondary {
+      background: var(--card-bg);
+      color: var(--brand-dark);
+      border: 2px solid var(--border);
+    }
+    .btn-secondary:hover {
+      background: var(--bg);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-light);
+    }
+    .empty-state h2 {
+      color: var(--text);
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🛒 Solar-Go | Carrito</h1>
+    <nav>
+      <a href="/">Inicio</a>
+      <a href="/tienda">Tienda</a>
+      <a href="/carrito">Carrito</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="carrito-card" id="carritoContainer"></div>
+  </div>
+
+  <script>
+    let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+
+    function init() {
+      renderCarrito();
+    }
+
+    function renderCarrito() {
+      const container = document.getElementById('carritoContainer');
+      
+      if (carrito.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <h2>Tu carrito está vacío</h2>
+            <p>Agrega productos desde la tienda</p>
+            <button class="btn btn-primary" onclick="window.location.href='/tienda'">Ir a la tienda</button>
+          </div>
+        `;
+        return;
+      }
+      
+      let total = 0;
+      const itemsHTML = carrito.map((item, idx) => {
+        const subtotal = item.precio * item.cant;
+        total += subtotal;
+        return `
+          <div class="item">
+            <div class="item-info">
+              <h3>${item.nombre}</h3>
+              <div class="precio-unit">$${parseFloat(item.precio).toFixed(2)} c/u</div>
+            </div>
+            <div class="item-controls">
+              <button onclick="cambiarCantidad(${idx}, -1)">-</button>
+              <span>${item.cant}</span>
+              <button onclick="cambiarCantidad(${idx}, 1)">+</button>
+            </div>
+            <div class="item-subtotal">$${subtotal.toFixed(2)}</div>
+            <button class="btn-remove" onclick="eliminarItem(${idx})">Eliminar</button>
+          </div>
+        `;
+      }).join('');
+      
+      container.innerHTML = `
+        <h2>Tu Carrito (${carrito.length} ${carrito.length === 1 ? 'producto' : 'productos'})</h2>
+        ${itemsHTML}
+        <div class="resumen">
+          <div class="resumen-line total">
+            <span>Total:</span>
+            <span>$${total.toFixed(2)}</span>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="procederCheckout()">Proceder al pago</button>
+        <button class="btn btn-secondary" onclick="vaciarCarrito()">Vaciar carrito</button>
+      `;
+    }
+
+    function cambiarCantidad(idx, delta) {
+      const item = carrito[idx];
+      const nuevaCant = item.cant + delta;
+      
+      if (nuevaCant <= 0) {
+        eliminarItem(idx);
+        return;
+      }
+      
+      if (nuevaCant > item.stock) {
+        if(window.showToast) showToast('No hay suficiente stock disponible','error'); else alert('No hay suficiente stock disponible');
+        return;
+      }
+      
+      item.cant = nuevaCant;
+      guardarCarrito();
+      renderCarrito();
+    }
+
+    function eliminarItem(idx) {
+      carrito.splice(idx, 1);
+      guardarCarrito();
+      renderCarrito();
+    }
+
+    function vaciarCarrito() {
+      carrito = [];
+      guardarCarrito();
+      renderCarrito();
+    }
+
+    function guardarCarrito() {
+      localStorage.setItem('carrito', JSON.stringify(carrito));
+    }
+
+    async function procederCheckout() {
+      // Verificar que el usuario esté autenticado
+      try {
+        const res = await fetch('/me');
+        const data = await res.json();
+        
+        if (!data.ok || !data.user) {
+          if(window.showToast) showToast('Debes iniciar sesión para realizar un pedido','error'); else alert('Debes iniciar sesión para realizar un pedido');
+          window.location.href = '/login.html';
+          return;
+        }
+        
+        // Redirigir a checkout
+        window.location.href = '/checkout';
+      } catch (e) {
+        console.error('Error al verificar sesión:', e);
+        if(window.showToast) showToast('Error al verificar sesión. Intenta nuevamente.','error'); else alert('Error al verificar sesión. Intenta nuevamente.');
+      }
+    }
+
+    init();
+  </script>
+  <script src="/js/toast.js"></script>
+  <script src="/js/confirm.js"></script>
+</body>
+</html>

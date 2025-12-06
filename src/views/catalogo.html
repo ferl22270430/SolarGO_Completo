@@ -1,0 +1,623 @@
+    <style>
+      .tab-content {
+        transition: opacity .35s cubic-bezier(.4,0,.2,1), transform .35s cubic-bezier(.4,0,.2,1);
+        opacity: 1;
+        transform: translateY(0);
+        will-change: opacity, transform;
+      }
+      .tab-content.hide {
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(24px);
+      }
+    </style>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solar-Go | Catálogo</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    * { margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      padding: 20px;
+      background: linear-gradient(135deg, #fff9e6 0%, #fffaf0 50%, #fef3c7 100%),
+                  url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><radialGradient id="sun" cx="50%25" cy="50%25" r="80"><stop offset="0%25" style="stop-color:%23fbbf24;stop-opacity:1" /><stop offset="100%25" style="stop-color:%23f59e0b;stop-opacity:0.3" /></radialGradient></defs><circle cx="1000" cy="100" r="150" fill="url(%23sun)" /><circle cx="1050" cy="120" r="100" fill="%23fcd34d" opacity="0.4" /></svg>') no-repeat right top;
+      background-attachment: fixed;
+      background-size: cover;
+      min-height: 100vh;
+    }
+    .container { max-width: 1400px; margin: 0 auto; }
+    .two-column { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    @media (max-width: 1024px) { .two-column { grid-template-columns: 1fr; } }
+    .header-section { margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; padding: 20px; background: rgba(255,255,255,0.95); border-radius: 16px; box-shadow: 0 10px 30px rgba(245,158,11,0.1); }
+    .header-section h1 { margin: 0; color: var(--text); font-size: 28px; }
+    .section {
+      margin-bottom: 30px;
+      padding: 24px;
+      background: rgba(255,255,255,0.98);
+      border-radius: 16px;
+      border: 2px solid var(--ring);
+      box-shadow: 0 8px 24px rgba(245,158,11,0.08);
+    }
+    .section h2 {
+      color: var(--text);
+      margin-top: 0;
+      margin-bottom: 20px;
+      font-size: 20px;
+      padding-bottom: 12px;
+      border-bottom: 3px solid var(--brand);
+      display: inline-block;
+    }
+    .section h3 {
+      color: var(--text);
+      font-size: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .form-card {
+      background: linear-gradient(135deg, rgba(255,250,240,0.8) 0%, rgba(254,243,199,0.6) 100%);
+      padding: 20px;
+      border-radius: 12px;
+      border: 2px dashed var(--brand);
+      margin-bottom: 24px;
+    }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+    table th, table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--ring); }
+    table th { background: linear-gradient(135deg, var(--brand) 0%, #fcd34d 100%); font-weight: 700; color: #fff; }
+    table tr:hover { background: rgba(245, 158, 11, 0.08); }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-weight: 600; margin-bottom: 6px; color: var(--text); font-size: 14px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1.5px solid var(--ring); border-radius: 8px; font-family: inherit; background: #fff; color: var(--text); }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15); background: #fffbf0; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-sm { padding: 10px 16px; font-size: 13px; border-radius: 8px; border: 0; cursor: pointer; background: var(--brand); color: #fff; font-weight: 600; transition: all 0.2s; }
+    .btn-sm:hover { filter: brightness(0.9); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(245,158,11,0.3); }
+    .btn-sm.danger { background: #ef4444; }
+    .btn-sm.danger:hover { filter: brightness(0.9); }
+    .btn-sm.secondary { background: #9ca3af; }
+    .btn-sm.secondary:hover { filter: brightness(0.9); }
+    .alert { padding: 14px; border-radius: 8px; margin-bottom: 12px; font-size: 14px; animation: slideIn 0.3s ease; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    .alert.success { background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); color: #166534; border-left: 4px solid #22c55e; }
+    .alert.error { background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); color: #991b1b; border-left: 4px solid #ef4444; }
+    .modal {
+      display: none;
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.4); z-index: 1000;
+      align-items: center; justify-content: center;
+      opacity: 0;
+      transition: opacity .35s cubic-bezier(.4,0,.2,1);
+    }
+    .modal.active {
+      display: flex;
+      opacity: 1;
+    }
+    .modal-content {
+      background: #fff; padding: 28px; border-radius: 16px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      transform: translateY(32px);
+      opacity: 0;
+      transition: opacity .35s cubic-bezier(.4,0,.2,1), transform .35s cubic-bezier(.4,0,.2,1);
+    }
+    .modal.active .modal-content {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .modal-header h3 { margin: 0; color: var(--text); }
+    .close-modal { background: none; border: none; font-size: 28px; cursor: pointer; color: var(--muted); transition: color 0.2s; }
+    .close-modal:hover { color: var(--text); }
+    .empty { text-align: center; color: var(--muted); padding: 40px 20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-section">
+      <div>
+        <h1>☀️ Catálogo Solar-Go</h1>
+        <p style="margin: 8px 0 0 0; color: var(--muted); font-size: 14px;">Gestiona categorías y productos</p>
+      </div>
+      <a href="/" style="color: var(--brand); text-decoration: none; font-weight: 700; font-size: 16px;">← Volver</a>
+    </div>
+
+    <!-- PESTAÑAS -->
+    <style>
+      .tab-btn {
+        min-width:120px;
+        font-weight:700;
+        border:0;
+        border-radius:8px 8px 0 0;
+        padding:12px 18px;
+        font-size:15px;
+        cursor:pointer;
+        background:var(--ring);
+        color:var(--text);
+        margin-bottom:-2px;
+        transition:background .2s, color .2s;
+      }
+      .tab-btn.active {
+        background:var(--brand);
+        color:#fff;
+        box-shadow:0 2px 8px rgba(245,158,11,0.10);
+        border-bottom:2px solid var(--brand);
+      }
+      .tab-btn.inactive {
+        background:var(--ring);
+        color:var(--text);
+        border-bottom:2px solid var(--ring);
+      }
+    </style>
+    <div style="margin-bottom:24px; display:flex; gap:12px;">
+      <button id="tabInicio" class="tab-btn active" onclick="showTab('inicio')">Inicio</button>
+      <button id="tabCategorias" class="tab-btn inactive" onclick="showTab('categorias')">Categorías</button>
+      <a href="/admin/productos" style="text-decoration:none;">
+        <button class="tab-btn inactive" type="button">Ir a Productos →</button>
+      </a>
+    </div>
+        <!-- Sección de productos removida: usar /admin/productos -->
+        <div class="form-card">
+          <h3>➕ Nuevo Producto</h3>
+          <form id="productForm" style="display: flex; flex-direction: column; gap: 8px;">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="prodCatId">Categoría</label>
+              <select id="prodCatId" required>
+                <option value="">Seleccionar categoría</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="prodSlug">Slug</label>
+              <input type="text" id="prodSlug" placeholder="ej: panel-400w" required>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="prodNombre">Nombre del producto</label>
+              <input type="text" id="prodNombre" placeholder="ej: Panel Solar 400W" required>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="prodPrecio">Precio ($)</label>
+              <input type="number" id="prodPrecio" placeholder="0.00" step="0.01" min="0">
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="prodStock">Stock (unidades)</label>
+              <input type="number" id="prodStock" placeholder="0" min="0">
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="prodImage">Imagen (opcional)</label>
+              <input type="file" id="prodImage" accept="image/*">
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="prodEstado">Estado</label>
+              <select id="prodEstado">
+                <option value="activo">Activo</option>
+                <option value="inactivo">Inactivo</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-sm">✓ Crear Producto</button>
+          </form>
+        </div>
+        <h3 style="margin-top: 24px;">Lista de Productos</h3>
+        <div id="productsList">
+          <div class="empty">Cargando productos...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR CATEGORÍA -->
+  <div id="editCategoryModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Editar categoría</h3>
+        <button class="close-modal" onclick="closeCategoryModal()">&times;</button>
+      </div>
+      <form id="editCategoryForm">
+        <input type="hidden" id="editCatId">
+        <div class="form-group">
+          <label>Slug</label>
+          <input type="text" id="editCatSlug" required>
+        </div>
+        <div class="form-group">
+          <label>Nombre</label>
+          <input type="text" id="editCatNombre" required>
+        </div>
+        <div class="btn-group">
+          <button type="submit" class="btn-sm">Guardar</button>
+          <button type="button" class="btn-sm secondary" onclick="closeCategoryModal()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR PRODUCTO -->
+  <div id="editProductModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Editar producto</h3>
+        <button class="close-modal" onclick="closeProductModal()">&times;</button>
+      </div>
+      <form id="editProductForm">
+        <input type="hidden" id="editProdId">
+        <div class="form-group">
+          <label>Categoría</label>
+          <select id="editProdCatId" required></select>
+        </div>
+        <div class="form-group">
+          <label>Slug</label>
+          <input type="text" id="editProdSlug" required>
+        </div>
+        <div class="form-group">
+          <label>Nombre</label>
+          <input type="text" id="editProdNombre" required>
+        </div>
+        <div class="form-group">
+          <label>Precio</label>
+          <input type="number" id="editProdPrecio" step="0.01" min="0">
+        </div>
+        <div class="form-group">
+          <label>Stock</label>
+          <input type="number" id="editProdStock" min="0">
+        </div>
+        <div class="form-group">
+          <label>Estado</label>
+          <select id="editProdEstado">
+            <option value="activo">Activo</option>
+            <option value="inactivo">Inactivo</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Subir imagen (opcional)</label>
+          <input type="file" id="editProdImage" accept="image/*">
+        </div>
+        <div class="btn-group">
+          <button type="submit" class="btn-sm">Guardar</button>
+          <button type="button" class="btn-sm secondary" onclick="closeProductModal()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Tabs logic
+    function showTab(tab) {
+      const btnInicio = document.getElementById('tabInicio');
+      const btnCat = document.getElementById('tabCategorias');
+      const btnProd = document.getElementById('tabProductos');
+      const inicioContent = document.getElementById('tabContentInicio');
+      const catContent = document.getElementById('tabContentCategorias');
+      const prodContent = document.getElementById('tabContentProductos');
+      // Reset all
+      btnInicio.classList.remove('active'); btnInicio.classList.add('inactive');
+      btnCat.classList.remove('active'); btnCat.classList.add('inactive');
+      btnProd.classList.remove('active'); btnProd.classList.add('inactive');
+      inicioContent.classList.add('hide');
+      catContent.classList.add('hide');
+      prodContent.classList.add('hide');
+      // Show selected
+      if (tab === 'inicio') {
+        btnInicio.classList.add('active'); btnInicio.classList.remove('inactive');
+        inicioContent.classList.remove('hide');
+      } else if (tab === 'categorias') {
+        btnCat.classList.add('active'); btnCat.classList.remove('inactive');
+        catContent.classList.remove('hide');
+      } else {
+        btnProd.classList.add('active'); btnProd.classList.remove('inactive');
+        prodContent.classList.remove('hide');
+      }
+    }
+    // Mostrar inicio al cargar
+    window.addEventListener('DOMContentLoaded', function(){ showTab('inicio'); });
+    // Utilidades
+    function showAlert(elementId, message, type = 'success') {
+      const alert = document.getElementById(elementId);
+      alert.innerHTML = `<div class="alert ${type}">${message}</div>`;
+      setTimeout(() => { alert.innerHTML = ''; }, 4000);
+    }
+
+    function openCategoryModal(id, slug, nombre) {
+      document.getElementById('editCatId').value = id;
+      document.getElementById('editCatSlug').value = slug;
+      document.getElementById('editCatNombre').value = nombre;
+      document.getElementById('editCategoryModal').classList.add('active');
+    }
+
+    function closeCategoryModal() {
+      document.getElementById('editCategoryModal').classList.remove('active');
+    }
+
+    function openProductModal(id, catId, slug, nombre, precio, stock, estado) {
+      document.getElementById('editProdId').value = id;
+      document.getElementById('editProdCatId').value = catId;
+      document.getElementById('editProdSlug').value = slug;
+      document.getElementById('editProdNombre').value = nombre;
+      document.getElementById('editProdPrecio').value = precio;
+      document.getElementById('editProdStock').value = stock;
+      document.getElementById('editProdEstado').value = estado;
+      document.getElementById('editProductModal').classList.add('active');
+    }
+
+    function closeProductModal() {
+      document.getElementById('editProductModal').classList.remove('active');
+    }
+
+    // CATEGORÍAS
+    async function loadCategories() {
+      try {
+        const res = await fetch('/api/categorias');
+        const data = await res.json();
+        if (data.ok) {
+          window.categoriesCache = data.categorias || [];
+          renderCategories(window.categoriesCache);
+          updateCategorySelect(window.categoriesCache);
+        }
+      } catch (e) {
+        console.error('Error cargando categorías:', e);
+      }
+    }
+
+    function renderCategories(cats) {
+      const list = document.getElementById('categoriesList');
+      if (cats.length === 0) {
+        list.innerHTML = '<div class="empty">No hay categorías. Crea una nueva.</div>';
+        return;
+      }
+      list.innerHTML = `
+        <table>
+          <thead><tr><th>ID</th><th>Slug</th><th>Nombre</th><th>Acciones</th></tr></thead>
+          <tbody>
+            ${cats.map(c => `
+              <tr>
+                <td>${c.id}</td>
+                <td>${c.slug}</td>
+                <td>${c.nombre}</td>
+                <td class="btn-group">
+                  <button class="btn-sm" onclick="openCategoryModal(${c.id}, '${c.slug}', '${c.nombre}')">Editar</button>
+                  <button class="btn-sm danger" onclick="deleteCategory(${c.id})">Eliminar</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function updateCategorySelect(cats) {
+      const sel1 = document.getElementById('prodCatId');
+      const sel2 = document.getElementById('editProdCatId');
+      const options = cats.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
+      sel1.innerHTML = '<option value="">Seleccionar categoría</option>' + options;
+      sel2.innerHTML = options;
+    }
+
+    document.getElementById('categoryForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const slug = document.getElementById('catSlug').value.trim();
+      const nombre = document.getElementById('catNombre').value.trim();
+      
+      if (!slug || !nombre) {
+        showAlert('categoryAlert', 'Slug y Nombre son requeridos', 'error');
+        return;
+      }
+      
+      console.log('Enviando categoría:', { slug, nombre });
+      try {
+        const res = await fetch('/api/categorias', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug, nombre })
+        });
+        const data = await res.json();
+        console.log('Respuesta:', data);
+        if (data.ok) {
+          showAlert('categoryAlert', '✓ Categoría creada exitosamente');
+          document.getElementById('categoryForm').reset();
+          loadCategories();
+        } else {
+          showAlert('categoryAlert', data.message || 'Error al crear categoría', 'error');
+        }
+      } catch (e) {
+        console.error('Error:', e);
+        showAlert('categoryAlert', 'Error: ' + e.message, 'error');
+      }
+    });
+
+    document.getElementById('editCategoryForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editCatId').value;
+      const slug = document.getElementById('editCatSlug').value;
+      const nombre = document.getElementById('editCatNombre').value;
+      try {
+        const res = await fetch(`/api/categorias/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug, nombre })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          showAlert('categoryAlert', 'Categoría actualizada');
+          closeCategoryModal();
+          loadCategories();
+        } else {
+          showAlert('categoryAlert', data.message || 'Error al actualizar', 'error');
+        }
+      } catch (e) {
+        showAlert('categoryAlert', 'Error: ' + e.message, 'error');
+      }
+    });
+
+    async function deleteCategory(id) {
+      if (!confirm('¿Eliminar esta categoría?')) return;
+      try {
+        const res = await fetch(`/api/categorias/${id}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.ok) {
+          showAlert('categoryAlert', 'Categoría eliminada');
+          loadCategories();
+        } else {
+          showAlert('categoryAlert', 'Error al eliminar', 'error');
+        }
+      } catch (e) {
+        showAlert('categoryAlert', 'Error: ' + e.message, 'error');
+      }
+    }
+
+    // PRODUCTOS
+    async function loadProducts() {
+      try {
+        const res = await fetch('/api/productos');
+        const data = await res.json();
+        if (data.ok) renderProducts(data.productos || []);
+      } catch (e) {
+        console.error('Error cargando productos:', e);
+      }
+    }
+
+    function renderProducts(prods) {
+      const list = document.getElementById('productsList');
+      const cats = window.categoriesCache || [];
+      if (prods.length === 0) {
+        list.innerHTML = '<div class="empty">No hay productos. Crea uno nuevo.</div>';
+        return;
+      }
+      // Agrupar productos por categoría
+      const byCat = {};
+      prods.forEach(p => {
+        byCat[p.cat_id] = byCat[p.cat_id] || [];
+        byCat[p.cat_id].push(p);
+      });
+      // Render por categoría en el orden de categoriesCache
+      let html = '';
+      cats.forEach(c => {
+        const items = byCat[c.id] || [];
+        html += `<div class="section" style="padding:12px; margin-bottom:14px;">
+          <h3 style="margin:8px 0;">📁 ${c.nombre}</h3>`;
+        if (items.length === 0) {
+          html += '<div class="empty">No hay productos en esta categoría.</div>';
+        } else {
+          html += `<table><thead><tr><th>ID</th><th>Imagen</th><th>Nombre</th><th>Precio</th><th>Stock</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>`;
+          html += items.map(p => `
+            <tr>
+              <td>${p.id}</td>
+              <td style="width:90px;"><img src="${p.imgs && p.imgs[0] ? p.imgs[0] : '/styles.css'}" alt="" style="width:72px; height:48px; object-fit:cover; border-radius:6px; border:1px solid var(--ring);"></td>
+              <td>${p.nombre}</td>
+              <td>$${p.precio}</td>
+              <td>${p.stock}</td>
+              <td><span style="background: ${p.estado === 'activo' ? '#dcfce7' : '#fee2e2'}; padding: 4px 8px; border-radius: 4px; font-size: 12px;">${p.estado}</span></td>
+              <td class="btn-group">
+                <button class="btn-sm" onclick="openProductModal(${p.id}, ${p.cat_id}, '${p.slug}', '${p.nombre}', ${p.precio}, ${p.stock}, '${p.estado}')">Editar</button>
+                <button class="btn-sm danger" onclick="deleteProduct(${p.id})">Eliminar</button>
+              </td>
+            </tr>
+          `).join('');
+          html += `</tbody></table>`;
+        }
+        html += `</div>`;
+      });
+      list.innerHTML = html;
+    }
+
+    document.getElementById('productForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const cat_id = document.getElementById('prodCatId').value;
+      const slug = document.getElementById('prodSlug').value;
+      const nombre = document.getElementById('prodNombre').value;
+      const precio = document.getElementById('prodPrecio').value || 0;
+      const stock = document.getElementById('prodStock').value || 0;
+      const estado = document.getElementById('prodEstado').value;
+      const imageInput = document.getElementById('prodImage');
+      try {
+        const res = await fetch('/api/productos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cat_id, slug, nombre, precio, stock, estado })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          showAlert('productAlert', 'Producto creado exitosamente');
+          const newId = data.id;
+          // Si hay imagen seleccionada, subirla
+          if (imageInput && imageInput.files && imageInput.files[0]) {
+            const fd = new FormData();
+            fd.append('image', imageInput.files[0]);
+            try {
+              const up = await fetch(`/api/productos/${newId}/images`, { method: 'POST', body: fd });
+              const upData = await up.json();
+              if (!upData.ok) console.warn('Imagen no subida:', upData);
+            } catch (e) { console.error('Error subiendo imagen:', e); }
+          }
+          document.getElementById('productForm').reset();
+          loadProducts();
+        } else {
+          showAlert('productAlert', data.message || 'Error al crear producto', 'error');
+        }
+      } catch (e) {
+        showAlert('productAlert', 'Error: ' + e.message, 'error');
+      }
+    });
+
+    document.getElementById('editProductForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editProdId').value;
+      const cat_id = document.getElementById('editProdCatId').value;
+      const slug = document.getElementById('editProdSlug').value;
+      const nombre = document.getElementById('editProdNombre').value;
+      const precio = document.getElementById('editProdPrecio').value || 0;
+      const stock = document.getElementById('editProdStock').value || 0;
+      const estado = document.getElementById('editProdEstado').value;
+      const imageInput = document.getElementById('editProdImage');
+      try {
+        const res = await fetch(`/api/productos/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cat_id, slug, nombre, precio, stock, estado })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          // Si hay imagen nueva, subirla
+          if (imageInput && imageInput.files && imageInput.files[0]) {
+            const fd = new FormData();
+            fd.append('image', imageInput.files[0]);
+            try {
+              const up = await fetch(`/api/productos/${id}/images`, { method: 'POST', body: fd });
+              const upData = await up.json();
+              if (!upData.ok) console.warn('Imagen no subida:', upData);
+            } catch (e) { console.error('Error subiendo imagen:', e); }
+          }
+          showAlert('productAlert', 'Producto actualizado');
+          closeProductModal();
+          loadProducts();
+        } else {
+          showAlert('productAlert', data.message || 'Error al actualizar', 'error');
+        }
+      } catch (e) {
+        showAlert('productAlert', 'Error: ' + e.message, 'error');
+      }
+    });
+
+    async function deleteProduct(id) {
+      if (!confirm('¿Eliminar este producto?')) return;
+      try {
+        const res = await fetch(`/api/productos/${id}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.ok) {
+          showAlert('productAlert', 'Producto eliminado');
+          loadProducts();
+        } else {
+          showAlert('productAlert', 'Error al eliminar', 'error');
+        }
+      } catch (e) {
+        showAlert('productAlert', 'Error: ' + e.message, 'error');
+      }
+    }
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      loadCategories();
+      loadProducts();
+    });
+  </script>
+</body>
+</html>

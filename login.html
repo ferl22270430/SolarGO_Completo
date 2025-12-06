@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Solar-Go | Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="wrap">
+    <section class="card">
+      <div class="logo">
+        <img src="https://i.imgur.com/1YyW6tC.png" alt="Solar-Go" />
+        <h1>Solar-Go</h1>
+      </div>
+
+      <div id="loginSection">
+        <h2>Iniciar sesión</h2>
+        <p class="muted">Usa tu correo y contraseña para entrar al panel.</p>
+
+        <form id="loginForm" action="/login" method="POST" class="form">
+          <div class="field">
+            <label for="login_email">Correo</label>
+            <input type="email" id="login_email" name="email" required placeholder="admin@solar-go.local">
+          </div>
+          <div class="field">
+            <label for="login_pass">Contraseña</label>
+            <input type="password" id="login_pass" name="pass" required placeholder="••••••••">
+          </div>
+          <button type="submit" class="btn">Entrar</button>
+        </form>
+
+        <p class="muted small">¿Olvidaste tu contraseña? Contacta al administrador.</p>
+
+        <div id="createLinkWrap" style="margin-top:18px; text-align:center;">
+          <span class="muted small">¿No tienes cuenta?</span>
+          <a href="#" id="showRegister" style="margin-left:8px; color:var(--brand); font-weight:700; text-decoration:none;">Crear cuenta</a>
+        </div>
+      </div>
+
+      <div id="logged" style="display:none; margin-top:18px; text-align:center;">
+        <p id="welcome" style="font-weight:700;"></p>
+        <button id="logoutBtn" class="btn" style="width:auto; padding:8px 12px;">Cerrar sesión</button>
+      </div>
+
+      <!-- Sección de registro oculta por defecto; se muestra al hacer click en Crear cuenta -->
+      <div id="registerSection" style="display:none; margin-top:22px;">
+        <hr style="margin:18px 0;">
+        <h2>Registrarse</h2>
+        <p class="muted">Crea una cuenta nueva como cliente.</p>
+        <form id="registerForm" action="/register" method="POST" class="form">
+          <div class="field">
+            <label for="reg_nombre">Nombre</label>
+            <input type="text" id="reg_nombre" name="nombre" required placeholder="Tu nombre">
+          </div>
+          <div class="field">
+            <label for="reg_email">Correo</label>
+            <input type="email" id="reg_email" name="email" required placeholder="cliente@solar-go.local">
+          </div>
+          <div class="field">
+            <label for="reg_pass">Contraseña</label>
+            <input type="password" id="reg_pass" name="pass" required placeholder="••••••••">
+          </div>
+          <button type="submit" class="btn">Registrarse</button>
+        </form>
+        <div style="text-align:center; margin-top:10px;">
+          <a href="#" id="backToLogin" style="color:var(--brand); font-weight:700; text-decoration:none;">Volver a iniciar sesión</a>
+        </div>
+      </div>
+
+      <script>
+        (function(){
+          const btn = document.getElementById('showRegister');
+          const section = document.getElementById('registerSection');
+          const loginForm = document.getElementById('loginForm');
+          const registerForm = document.getElementById('registerForm');
+          const logged = document.getElementById('logged');
+          const welcome = document.getElementById('welcome');
+          const logoutBtn = document.getElementById('logoutBtn');
+
+          const loginSection = document.getElementById('loginSection');
+          if (btn && section && loginSection) {
+            btn.addEventListener('click', function(e){
+              e.preventDefault();
+              // Mostrar solo registro: ocultar loginSection
+              loginSection.style.display = 'none';
+              if (logged) logged.style.display = 'none';
+              section.style.display = 'block';
+              section.scrollIntoView({behavior:'smooth'});
+            });
+          }
+
+          const backBtn = document.getElementById('backToLogin');
+          if (backBtn) {
+            backBtn.addEventListener('click', function(e){
+              e.preventDefault();
+              section.style.display = 'none';
+              loginSection.style.display = 'block';
+              if (logged) logged.style.display = 'none';
+              loginSection.scrollIntoView({behavior:'smooth'});
+            });
+          }
+
+          function showMessage(text){
+            alert(text);
+          }
+
+          // Login via fetch
+          if (loginForm){
+            loginForm.addEventListener('submit', async function(e){
+              e.preventDefault();
+              const form = new FormData(loginForm);
+              const body = {};
+              form.forEach((v,k)=> body[k]=v);
+              const res = await fetch('/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+              const data = await res.json();
+              if (data.ok) {
+                showMessage(data.message);
+                await loadMe();
+              } else {
+                showMessage(data.message || 'Error en login');
+              }
+            });
+          }
+
+          // Register via fetch
+          if (registerForm){
+            registerForm.addEventListener('submit', async function(e){
+              e.preventDefault();
+              const form = new FormData(registerForm);
+              const body = {};
+              form.forEach((v,k)=> body[k]=v);
+              const res = await fetch('/register', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+              const data = await res.json();
+              showMessage(data.message || (data.ok? 'Registrado' : 'Error'));
+              if (data.ok) {
+                // ocultar registro y mostrar login
+                section.style.display = 'none';
+                loginForm.style.display = 'block';
+                loginForm.login_email.value = body.email || '';
+                loginForm.login_pass.value = '';
+              }
+            });
+          }
+
+          // Logout
+          if (logoutBtn){
+            logoutBtn.addEventListener('click', async function(){
+              const res = await fetch('/logout', { method:'POST' });
+              const data = await res.json();
+              if (data.ok) {
+                showMessage(data.message);
+                renderGuest();
+              }
+            });
+          }
+
+          function renderGuest(){
+            if (logged) logged.style.display = 'none';
+            document.getElementById('registerSection').style.display = 'none';
+            if (loginForm) loginForm.style.display = 'block';
+          }
+
+          function renderUser(user){
+            welcome.textContent = `Hola, ${user.nombre}`;
+            logged.style.display = 'block';
+            // optionally hide login form
+            // hide login/register forms
+            loginForm.style.display = 'none';
+            document.getElementById('registerSection').style.display = 'none';
+          }
+
+          async function loadMe(){
+            const res = await fetch('/me');
+            const data = await res.json();
+            if (data.ok && data.user){
+                // Si el usuario es admin, redirigir al catálogo de administración
+                if (data.user.rol && data.user.rol === 'admin') {
+                  window.location.href = '/admin/catalogo';
+                  return;
+                }
+                renderUser(data.user);
+              } else {
+                renderGuest();
+              }
+          }
+
+          // on load check session
+          loadMe();
+        })();
+      </script>
+    </section>
+
+    <footer class="foot">© Solar-Go · Energía sostenible</footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mis Pedidos - Solar Go</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:#fffef6; color:#1f2937; margin:0; }
+    header { background: linear-gradient(135deg,#f59e0b,#fbbf24); color:white; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; }
+    .container { max-width:1100px; margin:20px auto; padding:0 16px; }
+    .list { display:flex; flex-direction:column; gap:12px; }
+    .card { background:white; border-radius:8px; padding:12px; box-shadow:0 4px 10px rgba(0,0,0,0.06); }
+    .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+    .col { flex:1; }
+    .small { font-size:0.9rem; color:#6b7280; }
+    .price { font-weight:700; color:#b45309; }
+    .btn { padding:8px 12px; border-radius:6px; border:none; cursor:pointer; }
+    .btn-primary { background:#f59e0b; color:white; }
+    .empty { text-align:center; color:#6b7280; padding:40px 0; }
+    .details { margin-top:10px; border-top:1px dashed #eee; padding-top:10px; display:none; }
+    table { width:100%; border-collapse:collapse; }
+    th,td { padding:8px; text-align:left; border-bottom:1px solid #f3f3f3; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Mis Pedidos</h1>
+    <nav>
+      <a href="/tienda" style="color:white; text-decoration:none; margin-right:12px">Tienda</a>
+      <a href="/" style="color:white; text-decoration:none;">Inicio</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div id="status"></div>
+    <div id="lista" class="list"></div>
+  </div>
+
+  <script>
+    async function init() {
+      await cargarMisPedidos();
+    }
+
+    async function cargarMisPedidos() {
+      const lista = document.getElementById('lista');
+      lista.innerHTML = '<div class="empty">Cargando pedidos...</div>';
+      try {
+          const res = await fetch('/api/pedidos');
+          if (res.status === 401) {
+            // No autenticado: redirigir al login
+            window.location.href = '/login.html';
+            return;
+          }
+          if (!res.ok) {
+            const body = await res.json().catch(()=>null);
+            lista.innerHTML = `<div class="empty">Error: ${body && body.message ? body.message : 'No se pudieron cargar los pedidos'}</div>`;
+            return;
+          }
+        const pedidos = await res.json();
+        if (!Array.isArray(pedidos) || pedidos.length === 0) {
+          lista.innerHTML = '<div class="empty">No tienes pedidos aún.</div>';
+          return;
+        }
+
+        lista.innerHTML = pedidos.map(p => {
+          const fecha = new Date(p.fecha_pedido).toLocaleString('es-MX');
+          return `
+            <div class="card" id="pedido-${p.id}">
+              <div class="row">
+                <div class="col"><strong>#${p.id}</strong> <div class="small">${fecha}</div></div>
+                <div class="col price">$${parseFloat(p.total).toFixed(2)}</div>
+                <div class="col small">Estado: ${p.estado}</div>
+                <div><button class="btn btn-primary" onclick="verDetalles(${p.id})">Ver detalles</button></div>
+              </div>
+              <div class="details" id="detalles-${p.id}"></div>
+            </div>
+          `;
+        }).join('');
+
+      } catch (e) {
+        console.error('Error cargarMisPedidos', e);
+        lista.innerHTML = '<div class="empty">Error al cargar pedidos</div>';
+      }
+    }
+
+    async function verDetalles(id) {
+      const detailsDiv = document.getElementById('detalles-' + id);
+      if (!detailsDiv) return;
+      if (detailsDiv.innerHTML && detailsDiv.style.display === 'block') {
+        detailsDiv.style.display = 'none';
+        return;
+      }
+      detailsDiv.style.display = 'block';
+      if (detailsDiv.innerHTML) return; // ya cargado
+      detailsDiv.innerHTML = 'Cargando detalles...';
+      try {
+        const res = await fetch('/api/pedidos/' + id);
+        if (!res.ok) {
+          const body = await res.json().catch(()=>null);
+          detailsDiv.innerHTML = `<div class="small">Error: ${body && body.message ? body.message : 'No se encontraron detalles'}</div>`;
+          return;
+        }
+        const detalle = await res.json();
+        const itemsHtml = detalle.items.map(it => `
+          <tr>
+            <td>${it.nombre}</td>
+            <td>${it.cant}</td>
+            <td>$${parseFloat(it.precio).toFixed(2)}</td>
+            <td>$${parseFloat(it.subtotal).toFixed(2)}</td>
+          </tr>
+        `).join('');
+
+        detailsDiv.innerHTML = `
+          <div class="small"><strong>Dirección:</strong><br>${detalle.linea1 || ''} ${detalle.ciudad || ''} ${detalle.direccion_estado || ''} CP: ${detalle.cp || ''}</div>
+          <div style="margin-top:8px">
+            <table>
+              <thead><tr><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th></tr></thead>
+              <tbody>${itemsHtml}</tbody>
+            </table>
+          </div>
+        `;
+      } catch (e) {
+        console.error('Error verDetalles', e);
+        detailsDiv.innerHTML = '<div class="small">Error al cargar detalles</div>';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+  <script src="/js/toast.js"></script>
+  <script src="/js/confirm.js"></script>
+</body>
+</html>

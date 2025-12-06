@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solar-Go | Checkout</title>
+  <style>
+    :root {
+      --brand: #f59e0b;
+      --brand-dark: #d97706;
+      --bg: #fef3c7;
+      --card-bg: #fff;
+      --text: #1f2937;
+      --text-light: #6b7280;
+      --border: #fbbf24;
+      --shadow: rgba(245, 158, 11, 0.15);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 2rem;
+    }
+    header {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: white;
+      padding: 1.5rem 2rem;
+      box-shadow: 0 4px 12px var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      font-size: 1.8rem;
+    }
+    .container {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 768px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: 0 4px 12px var(--shadow);
+      padding: 2rem;
+    }
+    .card h2 {
+      color: var(--brand-dark);
+      margin-bottom: 1.5rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      color: var(--text);
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 0.7rem;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: var(--brand);
+    }
+    .resumen-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .resumen-item:last-child {
+      border-bottom: none;
+    }
+    .resumen-item .nombre {
+      flex: 1;
+    }
+    .resumen-item .cantidad {
+      color: var(--text-light);
+      margin: 0 1rem;
+    }
+    .resumen-item .precio {
+      font-weight: 600;
+      color: var(--brand-dark);
+    }
+    .resumen-total {
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 2px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--brand-dark);
+    }
+    .btn {
+      padding: 0.8rem 1.5rem;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 600;
+      width: 100%;
+      margin-top: 1rem;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+      color: white;
+    }
+    .btn-primary:hover {
+      transform: scale(1.02);
+      box-shadow: 0 4px 12px var(--shadow);
+    }
+    .btn-secondary {
+      background: var(--card-bg);
+      color: var(--brand-dark);
+      border: 2px solid var(--border);
+    }
+    .btn-secondary:hover {
+      background: var(--bg);
+    }
+    .success-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    .success-modal.show {
+      display: flex;
+    }
+    .success-content {
+      background: var(--card-bg);
+      padding: 2rem;
+      border-radius: 12px;
+      max-width: 400px;
+      text-align: center;
+    }
+    .success-content h2 {
+      color: #10b981;
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>✅ Solar-Go | Checkout</h1>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h2>Dirección de Envío</h2>
+      <form id="formCheckout">
+        <div class="form-group">
+          <label for="linea1">Dirección *</label>
+          <input type="text" id="linea1" required placeholder="Calle y número">
+        </div>
+        <div class="form-group">
+          <label for="ciudad">Ciudad *</label>
+          <input type="text" id="ciudad" required placeholder="Ciudad">
+        </div>
+        <div class="form-group">
+          <label for="estado">Estado</label>
+          <input type="text" id="estado" placeholder="Estado">
+        </div>
+        <div class="form-group">
+          <label for="cp">Código Postal *</label>
+          <input type="text" id="cp" required placeholder="CP">
+        </div>
+        <div class="form-group">
+          <label for="pais">País</label>
+          <input type="text" id="pais" value="México">
+        </div>
+        <button type="submit" class="btn btn-primary">Confirmar Pedido</button>
+        <button type="button" class="btn btn-secondary" onclick="window.location.href='/carrito'">Volver al Carrito</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Resumen del Pedido</h2>
+      <div id="resumenItems"></div>
+      <div class="resumen-total">
+        <span>Total:</span>
+        <span id="totalPedido">$0.00</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="success-modal" id="successModal">
+    <div class="success-content">
+      <h2>✅ ¡Pedido Confirmado!</h2>
+      <p>Tu pedido ha sido creado exitosamente.</p>
+      <p>Número de pedido: <strong id="pedidoId"></strong></p>
+      <button class="btn btn-primary" onclick="irMisPedidos()">Ver Mis Pedidos</button>
+      <button class="btn btn-secondary" onclick="window.location.href='/tienda'">Seguir Comprando</button>
+    </div>
+  </div>
+
+  <script>
+    let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+
+    function init() {
+      if (carrito.length === 0) {
+        if(window.showToast) showToast('Tu carrito está vacío','error'); else alert('Tu carrito está vacío');
+        window.location.href = '/tienda';
+        return;
+      }
+      
+      verificarSesion();
+      renderResumen();
+      document.getElementById('formCheckout').addEventListener('submit', confirmarPedido);
+    }
+
+    async function verificarSesion() {
+      try {
+        const res = await fetch('/me');
+        const data = await res.json();
+        if (!data.ok || !data.user) {
+          if(window.showToast) showToast('Debes iniciar sesión para realizar un pedido','error'); else alert('Debes iniciar sesión para realizar un pedido');
+          window.location.href = '/login.html';
+        }
+      } catch (e) {
+        console.error('Error al verificar sesión:', e);
+      }
+    }
+
+    function renderResumen() {
+      let total = 0;
+      const itemsHTML = carrito.map(item => {
+        const subtotal = item.precio * item.cant;
+        total += subtotal;
+        return `
+          <div class="resumen-item">
+            <div class="nombre">${item.nombre}</div>
+            <div class="cantidad">x${item.cant}</div>
+            <div class="precio">$${subtotal.toFixed(2)}</div>
+          </div>
+        `;
+      }).join('');
+      
+      document.getElementById('resumenItems').innerHTML = itemsHTML;
+      document.getElementById('totalPedido').textContent = `$${total.toFixed(2)}`;
+    }
+
+    async function confirmarPedido(e) {
+      e.preventDefault();
+      
+      const direccion = {
+        linea1: document.getElementById('linea1').value.trim(),
+        ciudad: document.getElementById('ciudad').value.trim(),
+        estado: document.getElementById('estado').value.trim(),
+        cp: document.getElementById('cp').value.trim(),
+        pais: document.getElementById('pais').value.trim() || 'México'
+      };
+      
+      const items = carrito.map(item => ({
+        producto_id: item.producto_id,
+        nombre: item.nombre,
+        precio: item.precio,
+        cant: item.cant
+      }));
+      
+      try {
+        const res = await fetch('/api/pedidos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ direccion, items })
+        });
+        
+        const data = await res.json();
+        
+        if (data.ok) {
+          // Vaciar carrito
+          localStorage.removeItem('carrito');
+          
+          // Mostrar modal de éxito
+          document.getElementById('pedidoId').textContent = data.pedido_id;
+          document.getElementById('successModal').classList.add('show');
+        } else {
+          if(window.showToast) showToast('Error al crear pedido: ' + data.message,'error'); else alert('Error al crear pedido: ' + data.message);
+        }
+      } catch (e) {
+        console.error('Error al confirmar pedido:', e);
+        if(window.showToast) showToast('Error al confirmar pedido. Intenta nuevamente.','error'); else alert('Error al confirmar pedido. Intenta nuevamente.');
+      }
+    }
+
+    function irMisPedidos() {
+      window.location.href = '/mis-pedidos';
+    }
+
+    init();
+  </script>
+</body>
+</html>
+    <script src="/js/toast.js"></script>
